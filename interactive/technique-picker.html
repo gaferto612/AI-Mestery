@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technique Picker · AI Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --paper: #ffffff;
+    --ink: #1a1611;
+    --ink-soft: #4a4239;
+    --ink-faint: #8a8278;
+    --rule: #e6dfd4;
+    --accent: #b8462b;
+    --accent-soft: #f4e7e0;
+    --green: #4a7c59;
+    --gold: #d4a548;
+    --shadow: 0 1px 2px rgba(26,22,17,.04), 0 8px 24px rgba(26,22,17,.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  body { padding: 32px 20px 80px; }
+  .page { max-width: 720px; margin: 0 auto; }
+
+  .header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 28px;
+    margin-bottom: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .crumb {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+  }
+  .crumb a { color: var(--ink-faint); text-decoration: none; border-bottom: 1px dotted var(--ink-faint); }
+  .crumb a:hover { color: var(--accent); border-color: var(--accent); }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+    font-variation-settings: "opsz" 96;
+  }
+  .lead {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 400;
+    color: var(--ink-soft);
+    font-style: italic;
+    max-width: 60ch;
+  }
+
+  .progress {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+  .dot {
+    flex: 1;
+    height: 4px;
+    background: var(--rule);
+    border-radius: 100px;
+    transition: background .3s;
+  }
+  .dot.active { background: var(--accent); }
+  .dot.done { background: var(--green); }
+
+  .question-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 36px 32px;
+    box-shadow: var(--shadow);
+    min-height: 340px;
+    animation: fadeIn .35s ease-out;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+    color: var(--ink);
+  }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 16px 20px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    transition: all .15s;
+    line-height: 1.45;
+  }
+  .choice:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateX(2px);
+  }
+  .choice .choice-label {
+    font-weight: 500;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .choice .choice-hint {
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+
+  .nav {
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  button:hover { border-color: var(--ink); color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Result view */
+  .result-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 40px 36px;
+    box-shadow: var(--shadow);
+    animation: fadeIn .4s ease-out;
+  }
+  .result-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+  .result-name {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    font-variation-settings: "opsz" 72;
+  }
+  .result-tagline {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 19px;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+    line-height: 1.45;
+  }
+  .result-section { margin-bottom: 22px; }
+  .result-section h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+  .result-section p { font-size: 15px; color: var(--ink); line-height: 1.6; }
+
+  .example-block {
+    background: var(--ink);
+    color: #f4ede0;
+    padding: 18px 22px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+  .example-block .em { color: var(--gold); }
+
+  .result-actions {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .lesson-link {
+    color: var(--accent);
+    font-size: 14px;
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent-soft);
+    padding-bottom: 1px;
+  }
+  .lesson-link:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  button.primary:hover { background: #9a3a23; border-color: #9a3a23; }
+
+  .footer-link {
+    text-align: center;
+    margin-top: 48px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+  .footer-link a { color: var(--accent); text-decoration: none; }
+  .footer-link a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <div>
+      <div class="crumb">AI Mastery · Module 3 · Interactive Tool</div>
+      <h1>Technique Picker</h1>
+      <p class="lead">Three questions. We'll find the prompting technique that fits your task.</p>
+    </div>
+    <div class="crumb"><a href="../README.md">← back to course</a></div>
+  </header>
+
+  <div class="progress">
+    <div class="dot active" data-step="1"></div>
+    <div class="dot" data-step="2"></div>
+    <div class="dot" data-step="3"></div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="footer-link">
+    Built for <a href="../README.md">AI Mastery — an interactive course</a>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      num: "Question 1 of 3",
+      text: "What does your task mostly involve?",
+      choices: [
+        { label: "Multi-step reasoning, math, or logic", hint: "Anything where one careless step ruins the answer", value: "reasoning" },
+        { label: "A specific format, tone, or style", hint: "Output that needs to consistently look or sound a certain way", value: "format" },
+        { label: "Creative or open-ended generation", hint: "Writing, brainstorming, exploring", value: "creative" },
+        { label: "A complex deliverable I can barely describe", hint: "I'm not even sure where to start", value: "complex" }
+      ]
+    },
+    {
+      num: "Question 2 of 3",
+      text: "How important is reliability?",
+      choices: [
+        { label: "Critical — output goes straight into production / publishing", hint: "Every error has a real cost", value: "high" },
+        { label: "Important — I'll review but want a solid first draft", hint: "Standard work output", value: "mid" },
+        { label: "Casual — I'm exploring or drafting", hint: "Low stakes, fast iteration", value: "low" }
+      ]
+    },
+    {
+      num: "Question 3 of 3",
+      text: "What's frustrating you most in your current attempts?",
+      choices: [
+        { label: "Output format keeps drifting", hint: "Different shape each time", value: "drift" },
+        { label: "The model rushes and gets things wrong", hint: "Hallucinated facts, broken logic", value: "rushes" },
+        { label: "It's missing context I forgot to give", hint: "Generic, off-target answers", value: "missing" },
+        { label: "Too much for one prompt to handle", hint: "Quality degrades on long tasks", value: "toobig" },
+        { label: "Nothing yet — first attempt", hint: "I'm planning the prompt", value: "first" }
+      ]
+    }
+  ];
+
+  // Decision logic
+  function pickTechnique(answers) {
+    const [a1, a2, a3] = answers;
+
+    if (a3 === "toobig") return "chaining";
+    if (a3 === "drift") return "fewshot";
+    if (a3 === "rushes") return "cot";
+    if (a3 === "missing") return "reverse";
+
+    if (a1 === "reasoning") return "cot";
+    if (a1 === "format") return "fewshot";
+    if (a1 === "complex") return "reverse";
+    if (a1 === "creative") return "role";
+
+    if (a2 === "high") return "critique";
+
+    return "contract";
+  }
+
+  const techniques = {
+    cot: {
+      tag: "Best fit",
+      name: "Chain-of-Thought",
+      tagline: "Make the model reason through it step by step before committing to an answer.",
+      why: "The model generates token-by-token without 'thinking ahead.' Asking it to reason out loud gives it more tokens to work with — published research shows CoT meaningfully improves accuracy across reasoning benchmarks, from a few percentage points up to dramatic jumps on harder logic problems.",
+      example: `A store sells apples for $0.50 and oranges for $0.75.
+If I buy 4 apples and 3 oranges, then use a 10% discount,
+what's the total?
+
+<em>Think through this step by step before giving the final answer:
+1. Cost of apples
+2. Cost of oranges
+3. Subtotal
+4. Discount
+5. Final total</em>`,
+      lesson: "../module-03-prompting/02-techniques.md#2-chain-of-thought-cot--make-it-think"
+    },
+    fewshot: {
+      tag: "Best fit",
+      name: "Few-Shot Examples",
+      tagline: "Show 2–5 examples of exactly what you want. The model matches patterns better than instructions.",
+      why: "LLMs are fundamentally pattern-matchers. Showing 2–5 input/output pairs is usually more reliable than describing the pattern in words.",
+      example: `Classify each email as URGENT, NORMAL, or SPAM.
+
+<em>Input: "My order arrived broken, refund today!"
+Output: URGENT
+
+Input: "Hi, when can I expect my delivery?"
+Output: NORMAL
+
+Input: "CONGRATULATIONS YOU WON A PRIZE"
+Output: SPAM</em>
+
+Now classify:
+Input: "I've been on hold 45 minutes, unacceptable."
+Output:`,
+      lesson: "../module-03-prompting/02-techniques.md#1-few-shot-prompting--show-dont-tell"
+    },
+    role: {
+      tag: "Best fit",
+      name: "Role Assignment",
+      tagline: "Give the model a specific expert persona. It changes vocabulary, depth, and tone.",
+      why: "Models have learned how different experts talk and reason. A 'senior tax accountant' produces very different output than a 'creative copywriter' — even on the same task.",
+      example: `<em>You are a constitutional law professor with 30 years of
+experience teaching first-year law students. Your specialty
+is explaining complex precedents in plain English without
+losing nuance.</em>
+
+Explain the holding in Brown v. Board of Education to a
+high school sophomore who has never studied law.`,
+      lesson: "../module-03-prompting/02-techniques.md#3-role-assignment--set-the-persona"
+    },
+    reverse: {
+      tag: "Best fit",
+      name: "Reverse Prompt",
+      tagline: "Have the AI tell you what it needs from you, before it produces anything.",
+      why: "The model often surfaces requirements you'd have missed. Better than guessing what context to provide — let the AI ask.",
+      example: `I want you to write a 1500-word article on prompt
+engineering for non-technical professionals.
+
+<em>Before you write anything, list the 7 most important
+questions you'd need me to answer to do this well.
+Don't write the article yet.</em>`,
+      lesson: "../module-03-prompting/02-techniques.md#4-the-reverse-prompt-trick--let-it-ask-first"
+    },
+    critique: {
+      tag: "Best fit",
+      name: "Self-Critique & Iterate",
+      tagline: "Have the model evaluate its own output against your criteria, then revise.",
+      why: "Evaluation is often easier than generation. The model can spot weaknesses in its own draft and fix them — especially good for high-stakes work.",
+      example: `[Your original task here]
+
+<em>After producing the draft, score it 0-5 on:
+- Correctness
+- Completeness
+- Clarity
+- Actionability
+
+If any score is below 4, revise and produce a new version.
+Show me both the score and the final version.</em>`,
+      lesson: "../module-03-prompting/02-techniques.md#5-self-critique-and-iterate"
+    },
+    contract: {
+      tag: "Best fit",
+      name: "Output Contract",
+      tagline: "Specify the exact shape of the response — including a self-check step.",
+      why: "'Be concise' is vague. 'Three bullets, each under 15 words, each starting with a verb' is testable. The model performs much better against a precise contract.",
+      example: `[Your task]
+
+<em>Output contract:
+- Format: JSON object
+- Fields: { "summary": string, "key_points": string[],
+            "confidence": "high"|"med"|"low" }
+- "summary" must be one sentence, under 25 words
+- "key_points" must have 3-5 items
+
+Before returning, verify your output matches this contract exactly.</em>`,
+      lesson: "../module-03-prompting/02-techniques.md#6-output-contract--lock-the-format"
+    },
+    chaining: {
+      tag: "Best fit",
+      name: "Prompt Chaining",
+      tagline: "Don't do it in one prompt. Chain several smaller prompts together.",
+      why: "Each step has less to do, less to go wrong. You can also fix problems mid-pipeline instead of starting over. Four small prompts almost always beat one giant one.",
+      example: `Step 1: "Extract the 10 most important claims from
+         this paper, with quotes."
+
+Step 2: "Group these claims into 3-4 themes."
+
+Step 3: "Write a 500-word summary organized around
+         those themes."
+
+Step 4: "Review the summary for accuracy against the
+         original claims."`,
+      lesson: "../module-03-prompting/02-techniques.md#7-prompt-chaining--break-big-tasks-into-steps"
+    }
+  };
+
+  const state = { step: 0, answers: [] };
+  const quiz = document.getElementById('quiz');
+
+  function renderQuestion() {
+    const q = questions[state.step];
+    quiz.innerHTML = `
+      <div class="question-card">
+        <div class="q-num">${q.num}</div>
+        <div class="q-text">${q.text}</div>
+        <div class="choices">
+          ${q.choices.map(c => `
+            <button class="choice" data-value="${c.value}">
+              <span class="choice-label">${c.label}</span>
+              <span class="choice-hint">${c.hint}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="nav">
+          <button id="back" ${state.step === 0 ? 'disabled' : ''}>← back</button>
+          <span></span>
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll('.choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.answers[state.step] = btn.dataset.value;
+        document.querySelectorAll('.dot')[state.step].classList.replace('active', 'done');
+        state.step++;
+        if (state.step < questions.length) {
+          document.querySelectorAll('.dot')[state.step].classList.add('active');
+          renderQuestion();
+        } else {
+          renderResult();
+        }
+      });
+    });
+
+    document.getElementById('back').addEventListener('click', () => {
+      if (state.step === 0) return;
+      document.querySelectorAll('.dot')[state.step].classList.remove('active');
+      state.step--;
+      document.querySelectorAll('.dot')[state.step].classList.remove('done');
+      document.querySelectorAll('.dot')[state.step].classList.add('active');
+      state.answers.pop();
+      renderQuestion();
+    });
+  }
+
+  function renderResult() {
+    const key = pickTechnique(state.answers);
+    const t = techniques[key];
+    quiz.innerHTML = `
+      <div class="result-card">
+        <span class="result-tag">${t.tag}</span>
+        <h2 class="result-name">${t.name}</h2>
+        <p class="result-tagline">${t.tagline}</p>
+
+        <div class="result-section">
+          <h3>Why it works</h3>
+          <p>${t.why}</p>
+        </div>
+
+        <div class="result-section">
+          <h3>Example</h3>
+          <div class="example-block">${t.example.replace(/<em>/g, '<span class="em">').replace(/<\/em>/g, '</span>')}</div>
+        </div>
+
+        <div class="result-actions">
+          <a class="lesson-link" href="${t.lesson}">Read the full lesson →</a>
+          <button class="primary" id="restart">Try again</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('restart').addEventListener('click', () => {
+      state.step = 0;
+      state.answers = [];
+      document.querySelectorAll('.dot').forEach((d, i) => {
+        d.classList.remove('done', 'active');
+        if (i === 0) d.classList.add('active');
+      });
+      renderQuestion();
+    });
+  }
+
+  renderQuestion();
+</script>
+</body>
+</html>

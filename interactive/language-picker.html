@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Picker · AI Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --paper: #ffffff;
+    --ink: #1a1611;
+    --ink-soft: #4a4239;
+    --ink-faint: #8a8278;
+    --rule: #e6dfd4;
+    --accent: #b8462b;
+    --accent-soft: #f4e7e0;
+    --green: #4a7c59;
+    --gold: #d4a548;
+    --shadow: 0 1px 2px rgba(26,22,17,.04), 0 8px 24px rgba(26,22,17,.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  body { padding: 32px 20px 80px; }
+  .page { max-width: 720px; margin: 0 auto; }
+
+  .header { border-bottom: 1px solid var(--rule); padding-bottom: 28px; margin-bottom: 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+  .crumb { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-faint); }
+  .crumb a { color: var(--ink-faint); text-decoration: none; border-bottom: 1px dotted var(--ink-faint); }
+  .crumb a:hover { color: var(--accent); border-color: var(--accent); }
+  h1 { font-family: 'Fraunces', serif; font-size: clamp(36px, 5vw, 56px); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 14px; font-variation-settings: "opsz" 96; }
+  .lead { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 400; color: var(--ink-soft); font-style: italic; max-width: 60ch; }
+
+  .path-trail { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; min-height: 24px; }
+  .trail-item { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; padding: 4px 10px; background: var(--paper); border: 1px solid var(--rule); border-radius: 100px; color: var(--ink-soft); }
+
+  .question-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 36px 32px; box-shadow: var(--shadow); animation: fadeIn .3s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .q-text { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; margin-bottom: 24px; color: var(--ink); }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice { display: block; width: 100%; text-align: left; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 20px; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 15px; color: var(--ink); transition: all .15s; line-height: 1.45; }
+  .choice:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateX(2px); }
+  .choice .label { font-weight: 500; display: block; margin-bottom: 2px; }
+  .choice .hint { font-size: 13px; color: var(--ink-faint); }
+
+  .nav { margin-top: 20px; display: flex; justify-content: space-between; }
+  button { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: 5px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); cursor: pointer; transition: all .15s; }
+  button:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  button.primary:hover { background: #9a3a23; border-color: #9a3a23; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .result-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 40px 36px; box-shadow: var(--shadow); animation: fadeIn .4s ease-out; }
+  .result-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 100px; margin-bottom: 16px; }
+  .result-stack { font-family: 'Fraunces', serif; font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 16px; font-variation-settings: "opsz" 72; }
+  .result-tagline { font-family: 'Fraunces', serif; font-style: italic; font-size: 19px; color: var(--ink-soft); margin-bottom: 28px; line-height: 1.45; }
+  .result-section { margin-bottom: 22px; }
+  .result-section h3 { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-faint); margin-bottom: 10px; }
+  .result-section p { font-size: 15px; color: var(--ink); line-height: 1.6; }
+  .result-section ul { padding-left: 20px; font-size: 14.5px; color: var(--ink); line-height: 1.7; }
+  .result-actions { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .lesson-link { color: var(--accent); font-size: 14px; text-decoration: none; border-bottom: 1px solid var(--accent-soft); padding-bottom: 1px; }
+  .lesson-link:hover { border-color: var(--accent); }
+
+  .footer-link { text-align: center; margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-faint); }
+  .footer-link a { color: var(--accent); text-decoration: none; }
+  .footer-link a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <div>
+      <div class="crumb">AI Mastery · Module 2 · Interactive Tool</div>
+      <h1>Language Picker</h1>
+      <p class="lead">Walk a decision tree. End up with the right stack for your project.</p>
+    </div>
+    <div class="crumb"><a href="../README.md">← back to course</a></div>
+  </header>
+
+  <div class="path-trail" id="trail"></div>
+  <div id="picker"></div>
+
+  <div class="footer-link">
+    Built for <a href="../README.md">AI Mastery — an interactive course</a>
+  </div>
+</div>
+
+<script>
+  // Decision tree as a graph.
+  const tree = {
+    start: {
+      q: "What are you building?",
+      choices: [
+        { label: "A research prototype or learning project", hint: "Just exploring, not shipping yet", next: "result_python" },
+        { label: "A web application", hint: "Browser-based product, B2B or B2C", next: "web_stack" },
+        { label: "A mobile app", hint: "iOS, Android, or both", next: "mobile_platform" },
+        { label: "An embedded system, robot, or real-time pipeline", hint: "Latency or hardware constraints matter", next: "result_embedded" },
+        { label: "An enterprise backend", hint: "Internal tool, big company environment", next: "enterprise_stack" },
+        { label: "I want to train my own model from scratch", hint: "Custom architectures, novel research", next: "result_train" }
+      ]
+    },
+
+    web_stack: {
+      q: "What's your team's existing comfort zone?",
+      choices: [
+        { label: "We already know TypeScript / JavaScript", hint: "React, Next.js, Node ecosystem", next: "result_web_ts" },
+        { label: "We already know Python", hint: "Django, Flask, FastAPI", next: "result_web_py" },
+        { label: "We're starting fresh", hint: "Greenfield project, can pick anything", next: "result_web_fresh" }
+      ]
+    },
+
+    mobile_platform: {
+      q: "iOS, Android, or both?",
+      choices: [
+        { label: "iOS only", hint: "iPhone / iPad app", next: "result_ios" },
+        { label: "Android only", hint: "Android phones and tablets", next: "result_android" },
+        { label: "Both platforms", hint: "Cross-platform required", next: "result_cross_mobile" }
+      ]
+    },
+
+    enterprise_stack: {
+      q: "What's the existing backend stack?",
+      choices: [
+        { label: "Java / Kotlin / JVM", hint: "Spring, big enterprise Java", next: "result_java" },
+        { label: ".NET / C#", hint: "Microsoft enterprise stack", next: "result_dotnet" },
+        { label: "Python or Node already", hint: "Modern web stack", next: "web_stack" },
+        { label: "We're starting fresh", hint: "New backend, no constraints", next: "result_web_fresh" }
+      ]
+    }
+  };
+
+  const results = {
+    result_python: {
+      tag: "Recommendation",
+      stack: "Python",
+      tagline: "For research, prototyping, and learning — Python is the obvious starting point.",
+      why: "Python has the deepest AI ecosystem (PyTorch, scikit-learn, NumPy, Hugging Face, all major SDKs). It's readable, well-documented, and every tutorial assumes it. You'll find a library for nearly anything you need.",
+      stack_items: ["Python 3.11+", "PyTorch or scikit-learn (depending on task)", "Jupyter notebooks for exploration", "anthropic / openai SDKs for LLM calls"],
+      caveat: "If your prototype graduates to production, you'll likely keep Python for training and possibly rewrite hot paths in Rust or C++.",
+      lesson: "../module-02-languages/01-python.md"
+    },
+    result_web_ts: {
+      tag: "Recommendation",
+      stack: "TypeScript end-to-end",
+      tagline: "Stay where you are. AI APIs are just HTTP calls — you don't need to add Python.",
+      why: "Modern AI APIs (Claude, OpenAI, Gemini) have excellent TypeScript SDKs. Calling them from your existing Next.js or Node backend is straightforward. Adding Python would mean a microservice, a deployment, and a context-switch tax for the team.",
+      stack_items: ["Next.js or Remix on the frontend", "Node.js / Bun / Deno on the backend", "@anthropic-ai/sdk or openai (npm packages)", "Vercel AI SDK if you want streaming UI helpers"],
+      caveat: "If you need to train or fine-tune a custom model, you'll temporarily reach for Python — but the product itself stays TypeScript.",
+      lesson: "../module-02-languages/02-specialists.md"
+    },
+    result_web_py: {
+      tag: "Recommendation",
+      stack: "Python backend + TypeScript frontend",
+      tagline: "The most common AI web stack. Use what you already know.",
+      why: "Python (FastAPI or Django) on the backend, TypeScript on the frontend, AI API calls from Python. This is the default stack for thousands of AI startups for a reason.",
+      stack_items: ["FastAPI for the API layer", "Next.js or React on the frontend", "anthropic / openai Python SDKs", "PostgreSQL + a vector DB if you need RAG"],
+      caveat: "If your frontend team is fully TypeScript-comfortable, consider whether you need Python at all — see the all-TS path.",
+      lesson: "../module-02-languages/01-python.md"
+    },
+    result_web_fresh: {
+      tag: "Recommendation",
+      stack: "TypeScript-first",
+      tagline: "For a greenfield AI web product in 2026, TypeScript is the path of least resistance.",
+      why: "One language across frontend and backend. Excellent AI SDK support. Strong typing catches errors. Massive developer pool. Reach for Python only when you specifically need ML libraries.",
+      stack_items: ["Next.js on Vercel (or a similar BFF stack)", "Drizzle or Prisma for the database", "@anthropic-ai/sdk for AI calls", "shadcn/ui for the UI"],
+      caveat: "If you anticipate heavy custom ML work (not just calling LLMs), start with Python.",
+      lesson: "../module-02-languages/03-picking-stack.md"
+    },
+    result_ios: {
+      tag: "Recommendation",
+      stack: "Swift + Apple Foundation Models / Core ML",
+      tagline: "Native Swift, with optional on-device AI for privacy and offline use.",
+      why: "Swift is the only sensible choice for iOS. For cloud AI, call the OpenAI/Anthropic APIs directly from Swift. For on-device AI, Apple's Foundation Models framework (2024+) gives you Apple's on-device LLM with three lines of code. Core ML handles custom models.",
+      stack_items: ["Swift + SwiftUI", "Apple Foundation Models for on-device LLM", "Core ML for custom models", "URLSession or async HTTP for cloud API calls"],
+      caveat: "If you have a Python model you want to run on-device, convert it to Core ML using coremltools — that's a Python step before deployment.",
+      lesson: "../module-02-languages/02-specialists.md"
+    },
+    result_android: {
+      tag: "Recommendation",
+      stack: "Kotlin + TensorFlow Lite / ML Kit",
+      tagline: "Native Kotlin, with TF Lite for on-device models and Gemini Nano on supported devices.",
+      why: "Kotlin is the modern default for Android. TensorFlow Lite handles on-device inference. ML Kit gives you Google's pre-built AI features (text recognition, translation, etc.). For cloud, call APIs directly from Kotlin.",
+      stack_items: ["Kotlin + Jetpack Compose", "TensorFlow Lite for on-device models", "ML Kit for common tasks", "Gemini Nano on supported Pixel/Samsung devices"],
+      caveat: "Custom models trained in Python → convert to TF Lite for Android deployment.",
+      lesson: "../module-02-languages/02-specialists.md"
+    },
+    result_cross_mobile: {
+      tag: "Recommendation",
+      stack: "Train in Python → deploy native to both",
+      tagline: "Or use React Native / Flutter if cross-platform from one codebase matters more than performance.",
+      why: "Two viable paths. Native (Swift + Kotlin) gives you best performance and platform features. React Native or Flutter lets you ship one codebase to both — easier to maintain but you'll fight the platforms more.",
+      stack_items: ["Python for any model training", "Convert models: Core ML (iOS) + TF Lite (Android)", "EITHER: Swift + Kotlin (native) OR: React Native / Flutter (single codebase)"],
+      caveat: "For an AI-first product where the AI work is heavy, the native path is usually worth it. For an AI-augmented product where AI is a feature, cross-platform is fine.",
+      lesson: "../module-02-languages/03-picking-stack.md"
+    },
+    result_embedded: {
+      tag: "Recommendation",
+      stack: "Python (training) + C++ or Rust (deployment)",
+      tagline: "Real-time and embedded means performance language at the edge.",
+      why: "For latency-critical work (robotics, autonomous vehicles, real-time perception), Python is too slow and unpredictable. You'll train models in Python (almost always), then deploy via C++ or Rust inference engines. ONNX Runtime is a common bridge.",
+      stack_items: ["Python + PyTorch for training", "ONNX as a portable model format", "C++ or Rust inference engine (LibTorch, ONNX Runtime, candle)", "TensorRT or similar for GPU acceleration"],
+      caveat: "Rust is gaining ground for new projects — memory safety with C++ speed. But C++ has decades of robotics/embedded tooling.",
+      lesson: "../module-02-languages/02-specialists.md"
+    },
+    result_train: {
+      tag: "Recommendation",
+      stack: "Python + PyTorch (with C++/CUDA at the edges)",
+      tagline: "For custom model training, the answer is Python. There is no other reasonable choice.",
+      why: "PyTorch and TensorFlow are Python-first. Every research paper publishes Python code. Hugging Face is Python. The tools, the docs, the community — all Python. The performance-critical bits are already C++ under the hood; you don't need to write them.",
+      stack_items: ["Python + PyTorch (or JAX if you're feeling bold)", "Hugging Face Transformers for pretrained models", "Datasets library for data loading", "Weights & Biases or MLflow for experiment tracking"],
+      caveat: "Once trained, serve via Python (good enough for most), or Rust/C++ inference (for large-scale serving).",
+      lesson: "../module-02-languages/01-python.md"
+    },
+    result_java: {
+      tag: "Recommendation",
+      stack: "Stay in Java — or carve out a Python microservice",
+      tagline: "Don't rewrite your stack. Two practical options inside the JVM world.",
+      why: "Option A: Call AI APIs directly from Java via HTTP. Anthropic and OpenAI both have community-maintained Java clients. Option B: Stand up a small Python microservice for the AI part, called from your Java app. The microservice approach scales better if AI usage grows.",
+      stack_items: ["Java / Kotlin + Spring Boot (existing)", "Anthropic/OpenAI Java client OR Python microservice", "Deeplearning4j ONLY if you need custom models in Java (rare)"],
+      caveat: "Avoid the trap of rewriting in Python 'because that's how AI is done.' Your existing stack is fine for calling APIs.",
+      lesson: "../module-02-languages/02-specialists.md"
+    },
+    result_dotnet: {
+      tag: "Recommendation",
+      stack: "Stay in .NET — Semantic Kernel + direct API calls",
+      tagline: "Microsoft built first-class AI tooling for .NET. Use it.",
+      why: "Microsoft's Semantic Kernel gives .NET first-class LLM integration, with native support for OpenAI, Azure OpenAI, and others. ML.NET handles classical ML if you need it. There's almost no reason to leave the .NET ecosystem.",
+      stack_items: ["C# + ASP.NET Core (existing)", "Semantic Kernel for LLM orchestration", "Azure OpenAI Service if you're already on Azure", "ML.NET for classical ML"],
+      caveat: "For state-of-the-art research or unusual model architectures, you'd still reach for Python. But everyday AI features ship perfectly well in C#.",
+      lesson: "../module-02-languages/02-specialists.md"
+    }
+  };
+
+  const state = { current: 'start', history: [], trail: [] };
+  const pickerEl = document.getElementById('picker');
+  const trailEl = document.getElementById('trail');
+
+  function renderTrail() {
+    if (state.trail.length === 0) { trailEl.innerHTML = ''; return; }
+    trailEl.innerHTML = state.trail.map(t => `<span class="trail-item">${t}</span>`).join('');
+  }
+
+  function renderNode() {
+    renderTrail();
+    if (state.current.startsWith('result_')) {
+      renderResult(results[state.current]);
+      return;
+    }
+    const node = tree[state.current];
+    pickerEl.innerHTML = `
+      <div class="question-card">
+        <div class="q-text">${node.q}</div>
+        <div class="choices">
+          ${node.choices.map((c, i) => `
+            <button class="choice" data-i="${i}">
+              <span class="label">${c.label}</span>
+              <span class="hint">${c.hint}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="nav">
+          <button id="back" ${state.history.length === 0 ? 'disabled' : ''}>← back</button>
+          <span></span>
+        </div>
+      </div>
+    `;
+    document.querySelectorAll('.choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.dataset.i);
+        const choice = node.choices[i];
+        state.history.push(state.current);
+        state.trail.push(choice.label);
+        state.current = choice.next;
+        renderNode();
+      });
+    });
+    document.getElementById('back').addEventListener('click', () => {
+      if (state.history.length === 0) return;
+      state.current = state.history.pop();
+      state.trail.pop();
+      renderNode();
+    });
+  }
+
+  function renderResult(r) {
+    pickerEl.innerHTML = `
+      <div class="result-card">
+        <span class="result-tag">${r.tag}</span>
+        <h2 class="result-stack">${r.stack}</h2>
+        <p class="result-tagline">${r.tagline}</p>
+
+        <div class="result-section">
+          <h3>Why this</h3>
+          <p>${r.why}</p>
+        </div>
+
+        <div class="result-section">
+          <h3>Suggested stack</h3>
+          <ul>${r.stack_items.map(s => `<li>${s}</li>`).join('')}</ul>
+        </div>
+
+        <div class="result-section">
+          <h3>One caveat</h3>
+          <p>${r.caveat}</p>
+        </div>
+
+        <div class="result-actions">
+          <a class="lesson-link" href="${r.lesson}">Read the full lesson →</a>
+          <button class="primary" id="restart">Start over</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('restart').addEventListener('click', () => {
+      state.current = 'start'; state.history = []; state.trail = [];
+      renderNode();
+    });
+  }
+
+  renderNode();
+</script>
+</body>
+</html>

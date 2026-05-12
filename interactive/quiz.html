@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Quiz · AI Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --paper: #ffffff;
+    --ink: #1a1611;
+    --ink-soft: #4a4239;
+    --ink-faint: #8a8278;
+    --rule: #e6dfd4;
+    --accent: #b8462b;
+    --accent-soft: #f4e7e0;
+    --green: #4a7c59;
+    --green-soft: #e2efe5;
+    --red: #c0392b;
+    --red-soft: #fadbd6;
+    --gold: #d4a548;
+    --shadow: 0 1px 2px rgba(26,22,17,.04), 0 8px 24px rgba(26,22,17,.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  body { padding: 32px 20px 80px; }
+  .page { max-width: 720px; margin: 0 auto; }
+
+  .header { border-bottom: 1px solid var(--rule); padding-bottom: 28px; margin-bottom: 40px; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+  .crumb { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-faint); }
+  .crumb a { color: var(--ink-faint); text-decoration: none; border-bottom: 1px dotted var(--ink-faint); }
+  .crumb a:hover { color: var(--accent); border-color: var(--accent); }
+  h1 { font-family: 'Fraunces', serif; font-size: clamp(36px, 5vw, 56px); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 14px; font-variation-settings: "opsz" 96; }
+  .lead { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 400; color: var(--ink-soft); font-style: italic; max-width: 60ch; }
+
+  .progress-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .progress-track { flex: 1; height: 4px; background: var(--rule); border-radius: 100px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width .35s; border-radius: 100px; }
+  .progress-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-faint); letter-spacing: 0.1em; }
+
+  .module-badge { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; padding: 4px 10px; border-radius: 100px; margin-bottom: 14px; }
+  .m1 { background: #dbeafe; color: #1e40af; }
+  .m2 { background: #fef3c7; color: #92400e; }
+  .m3 { background: var(--accent-soft); color: var(--accent); }
+  .m4 { background: #ede9fe; color: #5b21b6; }
+
+  .question-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 36px 32px; box-shadow: var(--shadow); animation: fadeIn .3s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .q-text { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; margin-bottom: 24px; color: var(--ink); }
+  .choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .choice { display: block; width: 100%; text-align: left; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 18px; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 14.5px; color: var(--ink); transition: all .15s; line-height: 1.4; }
+  .choice:not(:disabled):hover { border-color: var(--accent); background: var(--accent-soft); }
+  .choice .ltr { display: inline-block; width: 22px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-faint); font-weight: 500; }
+  .choice.correct { border-color: var(--green); background: var(--green-soft); }
+  .choice.correct .ltr { color: var(--green); }
+  .choice.wrong { border-color: var(--red); background: var(--red-soft); }
+  .choice.wrong .ltr { color: var(--red); }
+  .choice:disabled { cursor: default; }
+
+  .explanation { display: none; margin-top: 18px; padding: 16px 20px; background: #fef9ed; border-left: 3px solid var(--gold); border-radius: 4px; font-size: 14px; color: var(--ink-soft); line-height: 1.55; }
+  .explanation.show { display: block; animation: fadeIn .2s; }
+  .explanation strong { color: var(--ink); font-weight: 600; }
+
+  .nav { margin-top: 20px; display: flex; justify-content: flex-end; }
+  button { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; padding: 10px 18px; border-radius: 5px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); cursor: pointer; transition: all .15s; }
+  button:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  button.primary:hover { background: #9a3a23; border-color: #9a3a23; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Final result */
+  .result-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 40px 36px; box-shadow: var(--shadow); animation: fadeIn .4s ease-out; text-align: center; }
+  .big-score { font-family: 'Fraunces', serif; font-size: 96px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; color: var(--accent); font-variation-settings: "opsz" 144; margin-bottom: 8px; }
+  .big-score .denom { font-size: 36px; color: var(--ink-faint); font-weight: 400; }
+  .verdict { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 500; margin-bottom: 12px; letter-spacing: -0.01em; }
+  .verdict-sub { font-family: 'Fraunces', serif; font-style: italic; color: var(--ink-soft); font-size: 17px; margin-bottom: 32px; max-width: 50ch; margin-left: auto; margin-right: auto; line-height: 1.5; }
+  .module-breakdown { text-align: left; border-top: 1px solid var(--rule); padding-top: 24px; margin-bottom: 24px; }
+  .module-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; }
+  .module-row .label { color: var(--ink-soft); }
+  .module-row .score { font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+  .restart-btn { margin-top: 8px; }
+
+  .footer-link { text-align: center; margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-faint); }
+  .footer-link a { color: var(--accent); text-decoration: none; }
+  .footer-link a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <div>
+      <div class="crumb">AI Mastery · Final Quiz · 20 Questions</div>
+      <h1>Knowledge Check</h1>
+      <p class="lead">Twenty questions across all four modules. Honest difficulty. Get instant explanations.</p>
+    </div>
+    <div class="crumb"><a href="../README.md">← back to course</a></div>
+  </header>
+
+  <div class="progress-bar">
+    <div class="progress-text" id="progressText">Q 1 / 20</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:5%"></div></div>
+    <div class="progress-text" id="scoreText">0 correct</div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="footer-link">
+    Built for <a href="../README.md">AI Mastery — an interactive course</a>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    { module: "m1", label: "Foundations",
+      q: "Which of these is *not* a type of machine learning?",
+      choices: ["Supervised learning", "Reinforcement learning", "Deterministic learning", "Unsupervised learning"],
+      correct: 2,
+      ex: "ML splits into supervised, unsupervised, and reinforcement learning. 'Deterministic learning' isn't a thing. Traditional rule-based programs are deterministic — that's the opposite of ML." },
+
+    { module: "m1", label: "Foundations",
+      q: "What does an LLM actually do, at its core?",
+      choices: ["Searches a database of facts", "Predicts the next token in a sequence", "Looks up matching answers from training data", "Runs through programmed rules"],
+      correct: 1,
+      ex: "An LLM predicts the next token, one at a time, based on patterns it learned during training. Everything — reasoning, code, conversation — emerges from this." },
+
+    { module: "m1", label: "Foundations",
+      q: "What's a 'context window'?",
+      choices: ["The model's training data size", "The total tokens the model can 'see' at once", "How long the conversation history is stored", "The model's response speed"],
+      correct: 1,
+      ex: "Context window = max tokens the model can process in one go, including your prompt, prior turns, system instructions, and the response being generated. Once full, earlier parts get dropped." },
+
+    { module: "m1", label: "Foundations",
+      q: "Roughly how many tokens is one English word?",
+      choices: ["About 0.75 tokens", "Exactly 1 token", "About 2-3 tokens", "It depends entirely on the word"],
+      correct: 0,
+      ex: "Rule of thumb: 1 token ≈ ¾ of a word in English. So 100 words ≈ 130 tokens. Long words, code, and non-English text use more tokens." },
+
+    { module: "m1", label: "Foundations",
+      q: "Which scenario calls for a *local* open-weight model rather than a cloud API?",
+      choices: ["Writing marketing copy", "Analyzing patient records you can't send to cloud", "Quick research questions", "Brainstorming ideas"],
+      correct: 1,
+      ex: "Privacy-sensitive data (medical, legal, financial PII) often can't legally leave your servers. Local models (Llama, Mistral, Qwen) keep data on-device." },
+
+    { module: "m2", label: "Languages",
+      q: "Why has Python become the dominant language for AI?",
+      choices: ["It's the fastest at runtime", "It has the best mobile support", "Massive ecosystem + readability + community gravity", "It's required by major AI frameworks"],
+      correct: 2,
+      ex: "Python isn't fast at runtime — but its ecosystem (PyTorch, scikit-learn, NumPy, Hugging Face), readability, and overwhelming community mean it wins anyway." },
+
+    { module: "m2", label: "Languages",
+      q: "What is the 'two-language problem' that Julia tries to solve?",
+      choices: ["Translating between English and code", "Prototyping in slow Python then rewriting in fast C++", "Working with two AI APIs at once", "Switching between programming paradigms"],
+      correct: 1,
+      ex: "Scientists prototype in Python (slow), then rewrite hot paths in C++ for production. Julia aims to be fast enough that you never rewrite." },
+
+    { module: "m2", label: "Languages",
+      q: "You're adding an AI feature to an existing React web app. Easiest language stack?",
+      choices: ["Rewrite the whole app in Python", "Add Java to your stack", "Just call the AI API from TypeScript — no Python needed", "Use C++ for the AI layer"],
+      correct: 2,
+      ex: "AI APIs are just HTTPS calls. You can call Claude or GPT directly from any modern language. Don't add Python just because everyone says AI = Python." },
+
+    { module: "m2", label: "Languages",
+      q: "Which language pairing is most common in production AI systems?",
+      choices: ["Python + JavaScript only", "R + Julia", "Python (training) + Rust or C++ (high-performance serving)", "Java everywhere"],
+      correct: 2,
+      ex: "Python is great for model training and high-level orchestration. Rust or C++ runs the inference at scale where milliseconds matter. This split is the standard pattern." },
+
+    { module: "m3", label: "Prompting",
+      q: "Which of these is the *least* useful element of a great prompt?",
+      choices: ["Role (who the AI should act as)", "Context (background the AI couldn't know)", "Length of the prompt itself", "Output format (exact shape of the response)"],
+      correct: 2,
+      ex: "Length is not a quality signal. A focused 100-word prompt with all six elements beats a meandering 500-word prompt. Structure > length." },
+
+    { module: "m3", label: "Prompting",
+      q: "When does chain-of-thought prompting help the *least*?",
+      choices: ["Multi-step math problems", "Logic puzzles", "Simple factual lookups", "Complex analysis tasks"],
+      correct: 2,
+      ex: "CoT helps when reasoning is needed. For 'What's the capital of France?' it just adds noise. Match the technique to the task." },
+
+    { module: "m3", label: "Prompting",
+      q: "What does 'few-shot prompting' mean?",
+      choices: ["Asking the question several times", "Providing 2-5 examples of the desired input/output pattern", "Limiting the model to a few sentences", "Trying multiple prompts until one works"],
+      correct: 1,
+      ex: "Few-shot = giving the model examples. Even 2-3 examples often beat a long explanation, because the model is fundamentally a pattern-matcher." },
+
+    { module: "m3", label: "Prompting",
+      q: "Claude was specifically trained to respond well to which structural cue?",
+      choices: ["Markdown headers", "XML tags like <context> and <task>", "JSON formatting", "Numbered lists"],
+      correct: 1,
+      ex: "Anthropic explicitly trained Claude to recognize XML-like tags as semantic boundaries. They're more reliable than headers for structuring complex prompts in Claude." },
+
+    { module: "m3", label: "Prompting",
+      q: "When AI gives you an answer, what's the *worst* default response?",
+      choices: ["Accept it and move on", "Ask 'what's the strongest argument against this?'", "Request alternatives", "Ask what it might be missing"],
+      correct: 0,
+      ex: "The first output is rarely the best. People who get great work from AI iterate, push back, and ask for revisions. Accepting the first draft = leaving most value on the table." },
+
+    { module: "m3", label: "Prompting",
+      q: "Why might AI give you a list of 'sources' that don't actually exist?",
+      choices: ["The training data was corrupted", "It's predicting plausible text, not retrieving facts", "There's a bug in the API", "You asked for too many sources"],
+      correct: 1,
+      ex: "LLMs generate plausible-sounding text. When asked for citations they don't 'know,' they invent realistic-looking ones. This has happened to lawyers in court. Always click through." },
+
+    { module: "m4", label: "Workflow",
+      q: "What's the single biggest predictor of getting real productivity from AI?",
+      choices: ["Using the most advanced model", "Writing perfect prompts", "Using AI every day, even for small tasks", "Knowing how to code"],
+      correct: 2,
+      ex: "Retool 2024 data: 64% of daily users report major gains, vs. only 7% of occasional users. Frequency matters more than sophistication." },
+
+    { module: "m4", label: "Workflow",
+      q: "What's the best first action to start building a prompt library?",
+      choices: ["Buy a dedicated prompt management tool", "Wait until you have 100+ prompts to organize", "Open a text file called prompts.md and add 3 prompts today", "Find a shared library online"],
+      correct: 2,
+      ex: "Start simple. A text file with headings is enough. The system that exists beats the system you're still designing." },
+
+    { module: "m4", label: "Workflow",
+      q: "You're using AI to draft a tweet vs. a legal contract. How should verification effort compare?",
+      choices: ["Same for both — always thorough", "Same for both — minimal review", "Much higher for the contract", "Higher for the tweet since it goes public faster"],
+      correct: 2,
+      ex: "Match verification to stakes. A casual draft can be skimmed. A legal contract needs every clause verified and a real lawyer to review before signing." },
+
+    { module: "m4", label: "Workflow",
+      q: "Which is *not* a thing AI is genuinely bad at?",
+      choices: ["Inventing plausible-sounding citations", "Knowing what happened yesterday (without search)", "Translating well-known languages", "Specific numbers and statistics"],
+      correct: 2,
+      ex: "Modern LLMs are actually excellent at translation. The other three — citations, current events past cutoff, and unsourced statistics — are genuine weak spots." },
+
+    { module: "m4", label: "Workflow",
+      q: "Best phrasing for asking AI to help you make a personal decision?",
+      choices: ["What should I do?", "Help me think through this — what am I missing?", "Just tell me the answer", "Predict my future"],
+      correct: 1,
+      ex: "AI has no real knowledge of your life, values, or situation. Use it to *think with*, not to *decide for*. Asking 'what am I missing?' uses its strengths without delegating judgment." }
+  ];
+
+  const moduleNames = { m1: "Foundations", m2: "Languages", m3: "Prompting", m4: "Workflow" };
+
+  const state = { current: 0, score: 0, answered: false, perModule: { m1: {c:0,t:0}, m2: {c:0,t:0}, m3: {c:0,t:0}, m4: {c:0,t:0} } };
+  const quizEl = document.getElementById('quiz');
+
+  function updateProgress() {
+    document.getElementById('progressText').textContent = `Q ${state.current + 1} / ${questions.length}`;
+    document.getElementById('progressFill').style.width = ((state.current + 1) / questions.length * 100) + '%';
+    document.getElementById('scoreText').textContent = `${state.score} correct`;
+  }
+
+  function renderQuestion() {
+    const q = questions[state.current];
+    state.answered = false;
+    updateProgress();
+    quizEl.innerHTML = `
+      <div class="question-card">
+        <span class="module-badge ${q.module}">Module · ${q.label}</span>
+        <div class="q-text">${q.q}</div>
+        <div class="choices">
+          ${q.choices.map((c, i) => `
+            <button class="choice" data-i="${i}">
+              <span class="ltr">${String.fromCharCode(65 + i)}.</span>${c}
+            </button>
+          `).join('')}
+        </div>
+        <div class="explanation" id="ex"><strong>Why:</strong> ${q.ex}</div>
+        <div class="nav">
+          <button id="next" class="primary" disabled>${state.current === questions.length - 1 ? 'See results →' : 'Next →'}</button>
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll('.choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.answered) return;
+        state.answered = true;
+        const picked = parseInt(btn.dataset.i);
+        const correct = q.correct;
+        state.perModule[q.module].t++;
+        if (picked === correct) {
+          btn.classList.add('correct');
+          state.score++;
+          state.perModule[q.module].c++;
+        } else {
+          btn.classList.add('wrong');
+          document.querySelector(`.choice[data-i="${correct}"]`).classList.add('correct');
+        }
+        document.querySelectorAll('.choice').forEach(b => b.disabled = true);
+        document.getElementById('ex').classList.add('show');
+        document.getElementById('next').disabled = false;
+        document.getElementById('scoreText').textContent = `${state.score} correct`;
+      });
+    });
+
+    document.getElementById('next').addEventListener('click', () => {
+      state.current++;
+      if (state.current < questions.length) {
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    });
+  }
+
+  function renderResult() {
+    const pct = Math.round(state.score / questions.length * 100);
+    let verdict, sub;
+    if (pct >= 90) {
+      verdict = "Expert tier";
+      sub = "You're in the top sliver of AI literacy. Time to build something real — head to the projects.";
+    } else if (pct >= 75) {
+      verdict = "Strong mastery";
+      sub = "You've internalized the core ideas. The exercises folder will sharpen the edges.";
+    } else if (pct >= 60) {
+      verdict = "Solid foundation";
+      sub = "You've got the essentials. Re-read your weakest module below and try the quiz again.";
+    } else if (pct >= 40) {
+      verdict = "Getting there";
+      sub = "Worth another pass through the lessons. Focus on Modules 1 and 3 — they unlock the rest.";
+    } else {
+      verdict = "Just getting started";
+      sub = "That's fine — the course is here for exactly this. Go back to Module 1 and work through systematically.";
+    }
+
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressText').textContent = `Complete`;
+    document.getElementById('scoreText').textContent = `${state.score} correct`;
+
+    const breakdownRows = Object.entries(state.perModule).map(([k, v]) => {
+      const p = v.t ? Math.round(v.c / v.t * 100) : 0;
+      return `<div class="module-row"><span class="label">Module · ${moduleNames[k]}</span><span class="score">${v.c}/${v.t} · ${p}%</span></div>`;
+    }).join('');
+
+    quizEl.innerHTML = `
+      <div class="result-card">
+        <div class="big-score">${state.score}<span class="denom"> / ${questions.length}</span></div>
+        <div class="verdict">${verdict}</div>
+        <div class="verdict-sub">${sub}</div>
+        <div class="module-breakdown">${breakdownRows}</div>
+        <button class="primary restart-btn" id="restart">Take it again</button>
+      </div>
+    `;
+    document.getElementById('restart').addEventListener('click', () => {
+      state.current = 0; state.score = 0;
+      state.perModule = { m1: {c:0,t:0}, m2: {c:0,t:0}, m3: {c:0,t:0}, m4: {c:0,t:0} };
+      renderQuestion();
+    });
+  }
+
+  renderQuestion();
+</script>
+</body>
+</html>

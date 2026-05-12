@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Builder · AI Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --paper: #ffffff;
+    --ink: #1a1611;
+    --ink-soft: #4a4239;
+    --ink-faint: #8a8278;
+    --rule: #e6dfd4;
+    --accent: #b8462b;
+    --accent-soft: #f4e7e0;
+    --green: #4a7c59;
+    --gold: #d4a548;
+    --shadow: 0 1px 2px rgba(26,22,17,.04), 0 8px 24px rgba(26,22,17,.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  body { padding: 32px 20px 80px; }
+
+  .page { max-width: 920px; margin: 0 auto; }
+
+  .header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 28px;
+    margin-bottom: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .crumb {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+  }
+  .crumb a { color: var(--ink-faint); text-decoration: none; border-bottom: 1px dotted var(--ink-faint); }
+  .crumb a:hover { color: var(--accent); border-color: var(--accent); }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+    font-variation-settings: "opsz" 96;
+  }
+  .lead {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 400;
+    color: var(--ink-soft);
+    font-style: italic;
+    max-width: 60ch;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: start;
+  }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+
+  .form-side { display: flex; flex-direction: column; gap: 22px; }
+
+  .field {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 20px 22px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field:focus-within { border-color: var(--accent); box-shadow: var(--shadow); }
+
+  .field-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .num {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+    font-variation-settings: "opsz" 36;
+  }
+  .field-label {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .field-hint {
+    font-size: 13px;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  textarea {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink);
+    resize: vertical;
+    min-height: 60px;
+    outline: none;
+  }
+  textarea::placeholder { color: var(--ink-faint); font-style: italic; }
+
+  .examples {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .example {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 100px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all .15s;
+  }
+  .example:hover { background: var(--accent); color: white; }
+
+  .output-side { position: sticky; top: 32px; }
+  .output {
+    background: var(--ink);
+    color: #f4ede0;
+    border-radius: 6px;
+    padding: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 400px;
+    box-shadow: var(--shadow);
+  }
+  .output .key { color: var(--gold); font-weight: 500; }
+  .output .ph { color: #6a6259; font-style: italic; }
+  .output-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .output-title {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  .actions { display: flex; gap: 8px; }
+  button {
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 5px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  button:hover { border-color: var(--ink); color: var(--ink); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  button.primary:hover { background: #9a3a23; border-color: #9a3a23; }
+
+  .score-bar {
+    margin-top: 14px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .score-label {
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-soft);
+    min-width: 110px;
+  }
+  .score-track { flex: 1; height: 8px; background: var(--rule); border-radius: 100px; overflow: hidden; }
+  .score-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold), var(--green)); transition: width .4s; border-radius: 100px; }
+  .score-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    min-width: 38px;
+    text-align: right;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120%);
+    background: var(--ink);
+    color: #f4ede0;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-size: 13px;
+    box-shadow: var(--shadow);
+    transition: transform .25s;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .footer-link {
+    text-align: center;
+    margin-top: 48px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+  .footer-link a { color: var(--accent); text-decoration: none; }
+  .footer-link a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <div>
+      <div class="crumb">AI Mastery · Module 3 · Interactive Tool</div>
+      <h1>The Prompt Builder</h1>
+      <p class="lead">Fill in six elements. Watch a great prompt assemble itself in real time.</p>
+    </div>
+    <div class="crumb"><a href="../README.md">← back to course</a></div>
+  </header>
+
+  <div class="grid">
+    <div class="form-side">
+
+      <div class="field">
+        <div class="field-head"><span class="num">1</span><span class="field-label">Role</span></div>
+        <div class="field-hint">Who should the AI act as? Specific and realistic beats generic.</div>
+        <textarea id="role" rows="2" placeholder="a senior copy editor known for cutting fluff..."></textarea>
+        <div class="examples">
+          <span class="example" data-field="role" data-val="a senior backend engineer who specializes in PostgreSQL performance">backend engineer</span>
+          <span class="example" data-field="role" data-val="a writing coach for college admissions essays, known for blunt but kind feedback">writing coach</span>
+          <span class="example" data-field="role" data-val="a marketing strategist for early-stage B2B SaaS startups">marketing strategist</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="num">2</span><span class="field-label">Task</span></div>
+        <div class="field-hint">The actual job. One or two sentences. Specific enough that "done" is testable.</div>
+        <textarea id="task" rows="2" placeholder="rewrite the second paragraph so it's 40% shorter while keeping every factual claim"></textarea>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="num">3</span><span class="field-label">Context</span></div>
+        <div class="field-hint">The background the AI couldn't know. Audience, situation, prior decisions.</div>
+        <textarea id="context" rows="4" placeholder="We're a 4-person startup launching an AI tool for accountants. Audience: solo accountants and small firms. They're skeptical of AI but feel pressure to adopt it..."></textarea>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="num">4</span><span class="field-label">Constraints</span></div>
+        <div class="field-hint">What to avoid, what to do when uncertain. One per line.</div>
+        <textarea id="constraints" rows="4" placeholder="Under 200 words.&#10;No corporate jargon, no 'leverage' or 'synergy'.&#10;If you're uncertain about a fact, mark it [UNCERTAIN].&#10;Only use information I've provided."></textarea>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="num">5</span><span class="field-label">Output Format</span></div>
+        <div class="field-hint">The exact shape of the response. Markdown, JSON, structured headings, table, etc.</div>
+        <textarea id="format" rows="3" placeholder="- TL;DR (one sentence)&#10;- Three key points (each under 15 words)&#10;- One-paragraph recommendation"></textarea>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><span class="num">6</span><span class="field-label">Examples <span style="font-size:13px;color:var(--ink-faint);font-weight:400;">(optional but powerful)</span></span></div>
+        <div class="field-hint">Show, don't just tell. 1-3 examples of what good output looks like.</div>
+        <textarea id="examples" rows="3" placeholder="Example 1: 'Inflation will likely peak in Q3...'&#10;Example 2: 'Apple's services revenue now exceeds...'"></textarea>
+      </div>
+
+    </div>
+
+    <div class="output-side">
+      <div class="output-bar">
+        <span class="output-title">Your assembled prompt</span>
+        <div class="actions">
+          <button id="reset">Clear</button>
+          <button id="copy" class="primary">Copy</button>
+        </div>
+      </div>
+      <div class="output" id="output"></div>
+
+      <div class="score-bar">
+        <div class="score-label">Prompt strength</div>
+        <div class="score-track"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+        <div class="score-pct" id="scorePct">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-link">
+    Built for <a href="../README.md">AI Mastery — an interactive course</a>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+  const fields = ['role','task','context','constraints','format','examples'];
+  const output = document.getElementById('output');
+  const scoreFill = document.getElementById('scoreFill');
+  const scorePct = document.getElementById('scorePct');
+
+  function render() {
+    const v = {};
+    fields.forEach(f => v[f] = document.getElementById(f).value.trim());
+
+    let parts = [];
+
+    if (v.role) parts.push({key: 'ROLE', val: 'You are ' + v.role + '.'});
+    else parts.push({key: 'ROLE', val: '[describe who the AI should act as]', ph: true});
+
+    if (v.task) parts.push({key: 'TASK', val: v.task});
+    else parts.push({key: 'TASK', val: '[state the specific task]', ph: true});
+
+    if (v.context) parts.push({key: 'CONTEXT', val: v.context});
+
+    if (v.constraints) {
+      const lines = v.constraints.split('\n').filter(l => l.trim()).map(l => l.trim().startsWith('-') ? l : '- ' + l).join('\n');
+      parts.push({key: 'CONSTRAINTS', val: lines});
+    }
+
+    if (v.format) parts.push({key: 'OUTPUT FORMAT', val: v.format});
+
+    if (v.examples) parts.push({key: 'EXAMPLES OF GOOD OUTPUT', val: v.examples});
+
+    output.innerHTML = parts.map(p => {
+      const escaped = p.val.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const valSpan = p.ph ? `<span class="ph">${escaped}</span>` : escaped;
+      return `<span class="key">${p.key}:</span>\n${valSpan}`;
+    }).join('\n\n');
+
+    // score
+    const weights = {role: 15, task: 25, context: 25, constraints: 15, format: 15, examples: 5};
+    let score = 0;
+    fields.forEach(f => {
+      const len = v[f].length;
+      if (len > 0) {
+        // Reward content but cap so each field can only contribute its weight
+        const fillRatio = Math.min(1, len / 40);
+        score += weights[f] * fillRatio;
+      }
+    });
+    score = Math.round(score);
+    scoreFill.style.width = score + '%';
+    scorePct.textContent = score + '%';
+  }
+
+  fields.forEach(f => {
+    document.getElementById(f).addEventListener('input', render);
+  });
+
+  document.querySelectorAll('.example').forEach(ex => {
+    ex.addEventListener('click', () => {
+      const field = ex.dataset.field;
+      const val = ex.dataset.val;
+      const el = document.getElementById(field);
+      el.value = val;
+      el.focus();
+      render();
+    });
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    fields.forEach(f => document.getElementById(f).value = '');
+    render();
+  });
+
+  function buildPlainPrompt() {
+    const v = {};
+    fields.forEach(f => v[f] = document.getElementById(f).value.trim());
+    let out = [];
+    if (v.role) out.push('ROLE:\nYou are ' + v.role + '.');
+    if (v.task) out.push('TASK:\n' + v.task);
+    if (v.context) out.push('CONTEXT:\n' + v.context);
+    if (v.constraints) {
+      const lines = v.constraints.split('\n').filter(l => l.trim()).map(l => l.trim().startsWith('-') ? l : '- ' + l).join('\n');
+      out.push('CONSTRAINTS:\n' + lines);
+    }
+    if (v.format) out.push('OUTPUT FORMAT:\n' + v.format);
+    if (v.examples) out.push('EXAMPLES OF GOOD OUTPUT:\n' + v.examples);
+    return out.join('\n\n');
+  }
+
+  document.getElementById('copy').addEventListener('click', () => {
+    const text = buildPlainPrompt();
+    navigator.clipboard.writeText(text).then(() => {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>
